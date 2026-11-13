@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.2.2 — 2026-11-13
+
+- **The app opens from LeanScope Classic.** When the agent server's `run-choreo` plugin opens
+  the app at the theme's `uiBaseUrl` (e.g. `http://localhost:4200/`) with `?sessionToken=…`, the
+  app goes to `/session` and follows the session the plugin created instead of creating its own.
+  The new `LeanScopeSessionService.attach(sessionToken)` needs no access token, choreo guid or LLM
+  key. An unknown or ended session now shows an error.
+
 ## 0.2.1 — 2026-11-11
 
 - **`npm run update:plugin` works for every coding agent, not only Claude Code.** It finds each

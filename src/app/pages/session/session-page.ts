@@ -4,6 +4,7 @@ import {
   OnDestroy,
   OnInit,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -21,7 +22,11 @@ const STATE_LABELS = {
   error: 'Error',
 } as const;
 
-/** Runs a session of the configured choreo: conversation plus the form for the open question. */
+/**
+ * Runs a session of the configured choreo: conversation plus the form for the open question.
+ * With `?sessionToken=…` (LeanScope opened the app at the theme's `uiBaseUrl`), it follows that
+ * session instead of creating one.
+ */
 @Component({
   selector: 'app-session-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,8 +37,8 @@ const STATE_LABELS = {
       <span class="state" [attr.data-state]="session.state()" aria-live="polite">{{
         labels[session.state()]
       }}</span>
-      @if (session.session(); as s) {
-        <a [href]="s.uiUrl" target="_blank" rel="noopener">Open in LeanScope</a>
+      @if (session.session()?.uiUrl; as uiUrl) {
+        <a [href]="uiUrl" target="_blank" rel="noopener">Open in LeanScope</a>
       }
     </header>
 
@@ -101,9 +106,13 @@ export class SessionPage implements OnInit, OnDestroy {
   protected readonly session = inject(LeanScopeSessionService);
   protected readonly labels = STATE_LABELS;
   protected readonly sending = signal(false);
+  /** `?sessionToken=…`: a session LeanScope already created. */
+  readonly sessionToken = input<string | undefined>();
 
   ngOnInit(): void {
-    if (!this.session.isActive()) void this.session.start();
+    const token = this.sessionToken()?.trim();
+    if (token) void this.session.attach(token);
+    else if (!this.session.isActive()) void this.session.start();
   }
 
   ngOnDestroy(): void {

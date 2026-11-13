@@ -160,4 +160,30 @@ describe('LeanScopeSessionService', () => {
     expect(service.state()).toBe('error');
     expect(service.error()).toContain('LEANSCOPE_PERSONAL_TEAM_REPOS_ACCESS_TOKEN');
   });
+
+  it('attaches to a session created elsewhere, without token, choreo or keys', async () => {
+    const { server, service } = setup(fakeServer(), {
+      ...config,
+      agentServerUrl: `${SERVER}/`,
+      choreoScenarioGuid: '',
+      accessToken: '',
+      apiKeys: {},
+    });
+    expect(await service.attach(' tok ')).toBe(true);
+
+    expect(server.calls.some((c) => c.url === `${SERVER}/api/v1/sessions`)).toBe(false);
+    expect(service.session()?.controllerUrl).toBe(CONTROLLER);
+    expect(service.state()).toBe('waiting');
+    expect(service.steps().map((s) => s.line)).toEqual(['Hello!']);
+
+    server.emit('gate', { state: 'open' });
+    await vi.waitFor(() => expect(service.state()).toBe('working'));
+  });
+
+  it('explains an unknown session token', async () => {
+    const { service } = setup();
+    expect(await service.attach('unknown')).toBe(false);
+    expect(service.state()).toBe('error');
+    expect(service.error()).toContain('does not know this session');
+  });
 });

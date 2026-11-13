@@ -36,6 +36,7 @@ export type SessionState =
  * Runs one LeanScope choreo session against the Agent Server and exposes it as signals.
  *
  *   start()  → POST /api/v1/sessions, then GET …/history and GET …/events (SSE)
+ *   attach() → the same for a session created elsewhere (`?sessionToken=` from LeanScope)
  *   step frames update `steps`; after each one, GET …/steps/pending updates `pendingQuestion`
  *   submit() → POST …/submit with the answer
  *
@@ -123,6 +124,39 @@ export class LeanScopeSessionService {
     }
   }
 
+  /**
+   * Follows a session someone else created, e.g. the agent server's `run-choreo` plugin when
+   * LeanScope opens this app at the theme's `uiBaseUrl` with `?sessionToken=…`. Needs no access
+   * token, choreo guid or keys: the token in the controller URL authorizes every session route.
+   * Resolves `true` when the session was found.
+   */
+  async attach(sessionToken: string): Promise<boolean> {
+    this.stop();
+    const run = this.run;
+    const token = sessionToken.trim();
+    const server = this.config.agentServerUrl.trim().replace(/\/+$/, '');
+    if (!token || !server) {
+      this.fail(token ? 'Missing configuration: agentServerUrl.' : 'Missing session token.');
+      return false;
+    }
+
+    this._session.set({
+      sessionId: '',
+      sessionScenarioGuid: '',
+      sessionToken: token,
+      controllerUrl: `${server}/api/v1/sessions/${encodeURIComponent(token)}`,
+      uiUrl: '',
+      markdown: '',
+    });
+    this._state.set('waiting');
+
+    await this.loadHistory(run);
+    if (run !== this.run || this._state() === 'error') return false;
+    this.follow(run);
+    void this.refreshPending();
+    return true;
+  }
+
   /** Opens the start gate of a session created with `autoStart: false`. */
   async begin(): Promise<void> {
     const res = await this.call('/start', { method: 'POST' });
@@ -178,7 +212,16 @@ export class LeanScopeSessionService {
 
   private async loadHistory(run: number): Promise<void> {
     const res = await this.call('/history');
-    if (!res?.ok || run !== this.run) return;
+    if (run !== this.run) return;
+    if (res?.status === 404 || res?.status === 410) {
+      this.fail(
+        res.status === 404
+          ? 'The agent server does not know this session (wrong session token or agent server).'
+          : 'This session has already ended.',
+      );
+      return;
+    }
+    if (!res?.ok) return;
     const history = (await res.json()) as HistoryResponse;
     if (run !== this.run) return;
     for (const step of history.steps ?? []) this.upsertStep(step);
