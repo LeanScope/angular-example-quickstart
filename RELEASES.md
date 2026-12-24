@@ -1,5 +1,33 @@
 # Release notes
 
+## 0.3.0 — 2026-12-24
+
+The starter catches up with the apps built on it, and its generic code becomes a library.
+
+- **The library `@leanscope/app-kit-angular`** (`projects/app-kit-angular/`, version
+  1.0.0-rc.0) replaces `src/app/leanscope/`. It holds the session service, the login, the launch
+  of app resources, the session binding, the generic UI (`ls-pending-step-form`,
+  `ls-transcript`, `ls-support-widget`, `ls-sync-notice`, `[lsArea]`) and a brandable design
+  system with its tokens. The starter imports it by its package name; other apps install it from
+  npm. A tag `app-kit-angular-v<version>` publishes it.
+- **No secret in the app any more.** The user signs in with their LeanScope account, and the
+  agent server runs the session on its own keys. The access token and the LLM keys in `.env` are
+  now only for your coding agent's MCP servers. **Existing forks:** `.env` needs
+  `LEANSCOPE_SUPABASE_URL`, `LEANSCOPE_SUPABASE_ANON_KEY` and `LEANSCOPE_REPOSITORY_ID`
+  (see `.env.example`).
+- **The app is a Custom Agentic Session App.** LeanScope classic opens it with an app address
+  (`?repo&app&choreo&sessionToken`); opened directly, it lists the app resources the user reaches
+  at `/apps`. Contract: `docs/apps-contract.md`.
+- **The session binding**: screens follow the session and move it, through areas and slots
+  (`docs/session-binding.md`).
+- **Brand packs** under `public/brands/` (`default`, `centigrade`), picked with `APP_BRAND`;
+  `npm test` checks that feature code takes colours and fonts from the tokens.
+- **Deploy as a static site**: `npm run build` lays the app out in `dist/site`, for the root of
+  its own (sub)domain or, with `APP_BASE_PATH`, for a path (`docs/hosting-apps.md`,
+  `netlify.toml`).
+- The session page is now the start page `/` (inside the app shell); `/setup` says what is
+  missing in the configuration.
+
 ## 0.2.2 — 2026-11-13
 
 - **The app opens from LeanScope Classic.** When the agent server's `run-choreo` plugin opens

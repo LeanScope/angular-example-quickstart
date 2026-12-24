@@ -1,0 +1,9 @@
+{
+  "id": "default",
+  "name": "LeanScope MVP",
+  "logo": "brands/default/logo.svg",
+  "locale": "en",
+  "reportFooter": "Confidential",
+  "favicon": "favicon.ico",
+  "busyLine": "brands/default/busy-line.svg"
+}
