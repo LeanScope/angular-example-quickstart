@@ -3,6 +3,10 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
+    "paths": {
+      "@leanscope/app-kit-angular": ["./projects/app-kit-angular/src/public-api.ts"],
+      "@leanscope/app-kit-angular/*": ["./projects/app-kit-angular/*/src/public-api.ts"]
+    },
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
     "noImplicitReturns": true,
@@ -26,6 +30,12 @@
     },
     {
       "path": "./tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/app-kit-angular/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/app-kit-angular/tsconfig.spec.json"
     }
   ]
 }
