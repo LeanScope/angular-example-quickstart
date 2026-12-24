@@ -1,25 +1,47 @@
-import { inject } from '@angular/core';
-import { Router, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { HomePage } from './pages/home/home-page';
+import { StarterLayout } from './pages/layout/starter-layout';
+import { AppShell } from './features/shell/app-shell';
+import { authGuard } from '@leanscope/app-kit-angular';
+import { entryGuard } from './features/launch/entry.guard';
 
 export const routes: Routes = [
   {
+    // Sign-in with the user's LeanScope account. `authGuard` sends everyone here first.
+    path: 'login',
+    loadComponent: () => import('./features/login/login-page').then((m) => m.LoginPage),
+    title: 'Sign in',
+  },
+  {
+    // The app shell (header with logo and breadcrumb). To drop it, replace this route
+    // by its children. Embedded in an iframe it steps aside on its own (see ShellContext).
     path: '',
-    component: HomePage,
-    title: 'LeanScope MVP',
-    // LeanScope opens the app at the theme's `uiBaseUrl` with `?sessionToken=…`: show that session.
-    canActivate: [
-      (route) =>
-        route.queryParamMap.has('sessionToken')
-          ? inject(Router).createUrlTree(['/session'], { queryParams: route.queryParams })
-          : true,
+    pathMatch: 'full',
+    component: AppShell,
+    // An app address (`?repo=…&app=…[&choreo=…]`, `AppAddress` in @leanscope/app-kit-angular)
+    // runs that app resource. A deployed app opened directly goes on to `/apps` (see entryGuard).
+    canActivate: [entryGuard],
+    children: [
+      {
+        // The generic session view. Replace it by your MVP's first screen (src/app/features/).
+        path: '',
+        loadComponent: () => import('./pages/session/session-page').then((m) => m.SessionPage),
+        title: 'Session · LeanScope MVP',
+      },
     ],
   },
   {
-    path: 'session',
-    loadComponent: () => import('./pages/session/session-page').then((m) => m.SessionPage),
-    title: 'Session · LeanScope MVP',
+    // The app resources (Custom Agentic Session Apps) of this app the user reaches.
+    path: 'apps',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/launch/launch-page').then((m) => m.LaunchPage),
+    title: 'Apps',
   },
-  // Add your MVP's routes here; put their code under src/app/features/.
+  {
+    // What is missing in the setup.
+    path: '',
+    component: StarterLayout,
+    children: [{ path: 'setup', component: HomePage, title: 'Setup · LeanScope MVP' }],
+  },
   { path: '**', redirectTo: '' },
 ];

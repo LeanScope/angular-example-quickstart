@@ -1,30 +1,46 @@
-// App configuration that is safe to commit. Secrets live in `.env` (gitignored, see `.env.example`).
-//
-// The choreo guid is in `.env` too (LEANSCOPE_CHOREO_SCENARIO_GUID): it depends on your repository.
+// App configuration that is safe to commit. The values that depend on your repository (choreo
+// guids, repository id, login) live in `.env` (gitignored, see `.env.example`) or, on a build
+// server, in its environment variables. None of them is a secret: the user signs in.
 //
 // Coding agents: you may edit this file. Never open, print or edit `.env`.
 
-import type { LeanScopeConfig, LeanScopeEnv } from '../app/leanscope/leanscope.config';
+import type { LeanScopeConfig, LeanScopeEnv } from '@leanscope/app-kit-angular';
+import { EMPTY_APP_ENV, type AppEnv } from '../app/features/app-env';
 
 /**
- * Your values from `.env` (secrets and choreo guid). `npm start` and `npm run build` put them in at build time (see
+ * Your values from `.env`. `npm start` and `npm run build` put them in at build time (see
  * scripts/run-ng.mjs); in tests and plain `ng` commands they are undefined, so the app starts
  * with empty values and the home page lists what's missing.
  */
-declare const LEANSCOPE_SECRETS: LeanScopeEnv | undefined;
+declare const LEANSCOPE_ENV: (LeanScopeEnv & { app?: AppEnv; agentServerUrl?: string }) | undefined;
 
-const fromEnv: LeanScopeEnv =
-  typeof LEANSCOPE_SECRETS === 'undefined'
-    ? { choreoScenarioGuid: '', accessToken: '', apiKeys: {} }
-    : LEANSCOPE_SECRETS;
+const defined = typeof LEANSCOPE_ENV === 'undefined' ? undefined : LEANSCOPE_ENV;
 
-export const environment: { leanscope: LeanScopeConfig } = {
+const fromEnv: LeanScopeEnv = {
+  choreoScenarioGuid: defined?.choreoScenarioGuid ?? '',
+  repositoryId: defined?.repositoryId ?? '',
+  supabaseUrl: defined?.supabaseUrl ?? '',
+  supabaseAnonKey: defined?.supabaseAnonKey ?? '',
+};
+
+export const environment: { leanscope: LeanScopeConfig; app: AppEnv } = {
+  /** App settings from `.env` (APP_NAME, APP_BRAND, APP_DEMO). */
+  app: { ...EMPTY_APP_ENV, ...defined?.app },
+
   leanscope: {
     /** The LeanScope Agent Server (REST + SSE). API docs: <agentServerUrl>/api/v1/docs */
-    agentServerUrl: 'https://dev.api.agents.leanscope.ai',
+    agentServerUrl: defined?.agentServerUrl?.trim() || 'https://dev.api.agents.leanscope.ai',
+
+    /**
+     * The agent server's own UI: it serves the support widget, where the session's chat shows.
+     * Endusers never see it: the page answers the session's questions itself. The widget only
+     * appears when the address asks for it (`&supportMode=reactive|proactive|dev`). Empty: no
+     * widget, whatever the address says.
+     */
+    agentUiUrl: 'https://dev.agents.leanscope.ai',
 
     /** Language the session speaks, e.g. 'en' or 'de'. */
-    locale: 'en',
+    locale: 'de',
 
     ...fromEnv,
   },

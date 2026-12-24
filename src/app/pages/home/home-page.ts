@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LEANSCOPE_CONFIG, missingConfig } from '../../leanscope/leanscope.config';
+import { LEANSCOPE_CONFIG, missingConfig } from '@leanscope/app-kit-angular';
 
-/** Start page: shows whether the app is configured and starts a session. */
+/** The setup page: shows what is missing in the configuration. */
 @Component({
   selector: 'app-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,7 +18,7 @@ import { LEANSCOPE_CONFIG, missingConfig } from '../../leanscope/leanscope.confi
       <p>
         Choreo: <code>{{ config.choreoScenarioGuid }}</code>
       </p>
-      <a class="button" routerLink="/session">Start session</a>
+      <a class="button" routerLink="/">Start session</a>
     } @else {
       <section class="setup" aria-labelledby="setup-title">
         <h2 id="setup-title">Finish the setup</h2>

@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "leanscope-agent-kit-angular-quickstart": {
+    "angular-example-quickstart": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -62,10 +62,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "leanscope-agent-kit-angular-quickstart:build:production"
+              "buildTarget": "angular-example-quickstart:build:production"
             },
             "development": {
-              "buildTarget": "leanscope-agent-kit-angular-quickstart:build:development"
+              "buildTarget": "angular-example-quickstart:build:development"
             }
           },
           "defaultConfiguration": "development"

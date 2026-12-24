@@ -15,6 +15,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # No secrets needed: `pretest` / `prebuild` create an empty environment.local.ts.
+      # No secrets needed: without a `.env` the app builds with empty settings.
       - run: npm test -- --watch=false
       - run: npm run build

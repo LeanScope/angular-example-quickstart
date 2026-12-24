@@ -1,15 +1,17 @@
 {
-  "name": "leanscope-agent-kit-angular-quickstart",
-  "version": "0.2.2",
+  "name": "angular-example-quickstart",
+  "version": "0.3.0",
   "scripts": {
     "ng": "ng",
     "start": "node scripts/run-ng.mjs serve --open",
     "build": "node scripts/run-ng.mjs build",
     "watch": "node scripts/run-ng.mjs build --watch --configuration development",
-    "test": "node scripts/run-ng.mjs test",
+    "test": "node scripts/check-brand.mjs && node scripts/run-ng.mjs test",
     "connect:claude": "node scripts/sync-env.mjs --claude",
     "update:plugin": "node scripts/update-plugin.mjs",
-    "inspect:mcp": "npx -y @modelcontextprotocol/inspector@latest"
+    "inspect:mcp": "npx -y @modelcontextprotocol/inspector@latest",
+    "check:brand": "node scripts/check-brand.mjs",
+    "check:token": "node scripts/check-token.mjs"
   },
   "private": true,
   "packageManager": "npm@11.19.1",
@@ -20,6 +22,9 @@
     "@angular/forms": "^22.2.0",
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
+    "@leanscope/app-kit-angular": "https://github.com/LeanScope/leanscope-app-kit/releases/download/v1.0.0-rc.0/leanscope-app-kit-angular-1.0.0-rc.0.tgz",
+    "dompurify": "^3.5.2",
+    "marked": "^18.4.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

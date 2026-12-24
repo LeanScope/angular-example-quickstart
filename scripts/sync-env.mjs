@@ -1,11 +1,14 @@
-// Your LeanScope secrets (and the choreo guid) live in ONE place: the gitignored `.env` in the project root (names as in
-// `.env.example`, the same the LeanScope Agent Kit uses). They reach:
+// Your values live in ONE place: the gitignored `.env` in the project root (names as in
+// `.env.example`). Two kinds, with two destinations:
 //
-//   - the Angular app: `scripts/run-ng.mjs` passes them to `ng serve` / `ng build` as the
-//     build-time constant LEANSCOPE_SECRETS (see src/environments/environment.ts). No file is
-//     written.
-//   - the coding agent's MCP servers: `node scripts/sync-env.mjs --claude` (npm run
-//     connect:claude) stores them in the Agent Kit plugin's settings in Claude Code (OS keychain).
+//   - App settings (APP_SETTINGS below: choreo guids, repository id, login). Not secrets.
+//     `scripts/run-ng.mjs` passes them to `ng serve` / `ng build` as the build-time constant
+//     LEANSCOPE_ENV (see src/environments/environment.ts). No file is written. On a build
+//     server without a `.env` (Netlify, see netlify.toml) they come from its environment
+//     variables instead.
+//   - Secrets for your coding agent (SECRETS below: your LeanScope token and LLM keys). They
+//     NEVER reach the app. `node scripts/sync-env.mjs --claude` (npm run connect:claude) stores
+//     them in the Agent Kit plugin's settings in Claude Code (OS keychain).
 //
 //   To pull the newest Agent Kit plugin, see scripts/update-plugin.mjs (npm run update:plugin).
 //
@@ -21,7 +24,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const ENV_FILE = join(root, '.env');
 const PLUGIN = 'leanscope-agent-kit@leanscope';
 
-/** `.env` name → the plugin's option id. */
+/** Secrets for the coding agent only: `.env` name → the plugin's option id. Never passed to the app. */
 const SECRETS = [
   { env: 'LEANSCOPE_PERSONAL_TEAM_REPOS_ACCESS_TOKEN', plugin: 'token' },
   { env: 'LEANSCOPE_OPENAI_API_KEY', plugin: 'openai' },
@@ -50,34 +53,81 @@ export function readEnvFile(file = ENV_FILE) {
   return values;
 }
 
-/** `.env` names the app uses besides the secrets. Not stored in the plugin. */
-const APP_SETTINGS = ['LEANSCOPE_CHOREO_SCENARIO_GUID'];
+/**
+ * A demo's own `.env`: `demos/<name>/.env` (gitignored, outside `public/`, so it is never
+ * served). `npm run demo <name>` lays it over the root `.env`; see demos/README.md.
+ */
+export function demoEnvFile(name) {
+  return join(root, 'demos', name, '.env');
+}
+
+/** The app settings set as environment variables of this process (a build server's own). */
+function processAppEnv() {
+  return Object.fromEntries(
+    APP_SETTINGS.map((name) => [name, process.env[name]?.trim()]).filter(([, value]) => value),
+  );
+}
 
 /**
- * The `.env` values for the app, in the shape of `LeanScopeEnv`
- * (src/app/leanscope/leanscope.config.ts).
+ * The root `.env`, with the process's environment variables laid over it (app settings only),
+ * then a demo's `.env` (its non-empty values win) and APP_DEMO set to the demo's name.
  */
-export function appSecrets(env = readEnvFile()) {
+export function readAppEnv(demo) {
+  const base = { ...readEnvFile(), ...processAppEnv() };
+  if (!demo) return base;
+  const file = demoEnvFile(demo);
+  if (!existsSync(file)) {
+    console.warn(`No ${file} yet: copy demos/.env.example there. Until then the demo runs on the root .env.`);
+  }
+  const overlay = Object.fromEntries(Object.entries(readEnvFile(file)).filter(([, v]) => v !== ''));
+  return { ...base, ...overlay, APP_DEMO: demo };
+}
+
+/**
+ * Everything the app is built with. None of it is a secret: all of it ends up in the browser
+ * bundle. Keep this list in step with SECRETS_SCAN_OMIT_KEYS in netlify.toml.
+ */
+const APP_SETTINGS = [
+  'LEANSCOPE_CHOREO_SCENARIO_GUID',
+  'LEANSCOPE_REPOSITORY_ID',
+  'LEANSCOPE_SUPABASE_URL',
+  'LEANSCOPE_SUPABASE_ANON_KEY',
+  'LEANSCOPE_AGENT_SERVER_URL',
+  'APP_NAME',
+  'APP_BASE_PATH',
+  'APP_DEMO',
+  'APP_BRAND',
+];
+
+/**
+ * The app settings, in the shape of `LeanScopeEnv` (`@leanscope/app-kit-angular`).
+ * Reads APP_SETTINGS names only: a token or key in `.env` never gets in here.
+ */
+export function appValues(env = readAppEnv()) {
   return {
     choreoScenarioGuid: env['LEANSCOPE_CHOREO_SCENARIO_GUID'] ?? '',
-    accessToken: env['LEANSCOPE_PERSONAL_TEAM_REPOS_ACCESS_TOKEN'] ?? '',
-    apiKeys: {
-      openai: env['LEANSCOPE_OPENAI_API_KEY'] ?? '',
-      anthropic: env['LEANSCOPE_ANTHROPIC_API_KEY'] ?? '',
-      mistral: env['LEANSCOPE_MISTRAL_API_KEY'] ?? '',
-      google: env['LEANSCOPE_GOOGLE_API_KEY'] ?? '',
-      elevenlabs: env['LEANSCOPE_ELEVENLABS_API_KEY'] ?? '',
-      typesafe: env['LEANSCOPE_TYPESAFE_API_KEY'] ?? '',
+    repositoryId: env['LEANSCOPE_REPOSITORY_ID'] ?? '',
+    supabaseUrl: env['LEANSCOPE_SUPABASE_URL'] ?? '',
+    supabaseAnonKey: env['LEANSCOPE_SUPABASE_ANON_KEY'] ?? '',
+    // Empty: the one in src/environments/environment.ts. Set it to try a local agent server.
+    agentServerUrl: env['LEANSCOPE_AGENT_SERVER_URL'] ?? '',
+    // App settings that are not part of the generic LeanScope client (src/app/features/app-env.ts).
+    app: {
+      name: env['APP_NAME'] ?? '',
+      brand: env['APP_BRAND'] ?? '',
+      demo: env['APP_DEMO'] ?? '',
     },
   };
 }
 
 /** One line saying which names are set, for the console. Never a value. */
-export function describeEnv(env = readEnvFile()) {
-  if (!existsSync(ENV_FILE)) {
-    return 'No .env yet: copy .env.example to .env and fill in your choreo guid, LeanScope token and an LLM key.';
-  }
+export function describeEnv(env = readAppEnv()) {
   const set = [...APP_SETTINGS, ...SECRETS.map((s) => s.env)].filter((name) => env[name]);
+  if (!existsSync(ENV_FILE)) {
+    return set.length
+      ? `No .env: values from the environment: ${set.join(', ')}.`
+      : 'No .env yet: copy .env.example to .env and fill in your choreo guid, repository id and the login values.';
+  }
   return `Values from .env: ${set.length ? set.join(', ') : 'none set'}.`;
 }
 
