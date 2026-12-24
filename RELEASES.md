@@ -2,14 +2,17 @@
 
 ## 0.3.0 — 2026-12-24
 
-The starter catches up with the apps built on it, and its generic code becomes a library.
+The starter catches up with the apps built on it, and its generic code is now a library it
+installs. The repository is renamed from `leanscope-agent-kit-angular-quickstart` to
+`angular-example-quickstart` (GitHub redirects the old address).
 
-- **The library `@leanscope/app-kit-angular`** (`projects/app-kit-angular/`, version
-  1.0.0-rc.0) replaces `src/app/leanscope/`. It holds the session service, the login, the launch
+- **The library `@leanscope/app-kit-angular`** (1.0.0-rc.0, from
+  [leanscope-app-kit-angular](https://github.com/LeanScope/leanscope-app-kit-angular)) replaces
+  `src/app/leanscope/`. It holds the session service, the login, the launch
   of app resources, the session binding, the generic UI (`ls-pending-step-form`,
   `ls-transcript`, `ls-support-widget`, `ls-sync-notice`, `[lsArea]`) and a brandable design
-  system with its tokens. The starter imports it by its package name; other apps install it from
-  npm. A tag `app-kit-angular-v<version>` publishes it.
+  system with its tokens. Until it is on npm, `package.json` installs it from the file of its
+  GitHub release.
 - **No secret in the app any more.** The user signs in with their LeanScope account, and the
   agent server runs the session on its own keys. The access token and the LLM keys in `.env` are
   now only for your coding agent's MCP servers. **Existing forks:** `.env` needs

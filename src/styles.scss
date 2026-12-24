@@ -1,8 +1,6 @@
 // Global styles. All values come from the design tokens; brands override them in
 // public/brands/<id>/brand.css.
-// In this repository the kit is used from its sources (see `paths` in tsconfig.json). An app that
-// installs the package writes: @use '@leanscope/app-kit-angular/styles/tokens';
-@use '../projects/app-kit-angular/styles/tokens';
+@use '@leanscope/app-kit-angular/styles/tokens';
 
 * {
   box-sizing: border-box;

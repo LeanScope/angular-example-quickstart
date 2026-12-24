@@ -1,4 +1,4 @@
-# LeanScope Agent Kit – Quickstart for Angular Devs
+# LeanScope App Kit – Quickstart for Angular Devs
 
 Fork this repository to build a minimum viable Angular app on LeanScope. A coding agent with the
 **LeanScope Agent Kit** helps you pick or model a choreo and build screens around it. The app runs
@@ -71,13 +71,14 @@ AGENTS.md, CLAUDE.md           instructions and workflow for coding agents
 src/environments/
   environment.ts               agent server URL, locale (committed); the settings from .env
                                are added at build time
-projects/app-kit-angular/      the library @leanscope/app-kit-angular (see its README):
-  src/                           session, login, launch, app address, agent server types
-  binding/                       binds screens two-way to the session (areas, slots)
-  ui/                            <ls-pending-step-form>, <ls-transcript>, <ls-support-widget>,
-                                 <ls-sync-notice>, [lsArea]
-  design-system/                 brandable components (ds-button, ds-icon, …), BrandService
-  styles/_tokens.scss            the design tokens
+node_modules/@leanscope/
+  app-kit-angular/             the library the app is built on (its own repository:
+                               github.com/LeanScope/leanscope-app-kit-angular):
+                               session, login, launch, app address       (main entry point)
+                               session binding: areas and slots          (/binding)
+                               <ls-pending-step-form>, <ls-transcript>,
+                               <ls-support-widget>, [lsArea]             (/ui)
+                               ds-button, ds-icon, …, BrandService        (/design-system)
 public/brands/                 brand packs: default, centigrade (an OEM example)
 docs/                          the apps contract, hosting, the session binding
 src/app/features/
@@ -191,7 +192,6 @@ answers "does not know this session".
 | `npm test -- --watch=false` | Unit tests (Vitest) |
 | `npm run build` | Production build into `dist/` |
 | `npm run check:token` | Asks LeanScope whether your coding agent's token in `.env` is accepted and which repository it opens (never prints it) |
-| `npm run build:kit` | Builds the package `@leanscope/app-kit-angular` into `dist/app-kit-angular` |
 | `npm run connect:claude` | Stores your coding agent's secrets from `.env` in the Agent Kit plugin in Claude Code |
 | `npm run update:plugin` | Pulls the newest Agent Kit plugin into every coding agent that has it: Claude Code, GitHub Copilot in VS Code, Cursor (Copilot CLI and Codex: prints the command). `-- --clients vscode` limits it to one |
 

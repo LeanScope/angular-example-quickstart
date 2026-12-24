@@ -16,7 +16,5 @@ jobs:
           cache: npm
       - run: npm ci
       # No secrets needed: without a `.env` the app builds with empty settings.
-      # `npm test` runs the starter's and the library's unit tests.
       - run: npm test -- --watch=false
       - run: npm run build
-      - run: npm run build:kit

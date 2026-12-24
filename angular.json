@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "leanscope-agent-kit-angular-quickstart": {
+    "angular-example-quickstart": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -62,45 +62,16 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "leanscope-agent-kit-angular-quickstart:build:production"
+              "buildTarget": "angular-example-quickstart:build:production"
             },
             "development": {
-              "buildTarget": "leanscope-agent-kit-angular-quickstart:build:development"
+              "buildTarget": "angular-example-quickstart:build:development"
             }
           },
           "defaultConfiguration": "development"
         },
         "test": {
           "builder": "@angular/build:unit-test"
-        }
-      }
-    },
-    "app-kit-angular": {
-      "projectType": "library",
-      "root": "projects/app-kit-angular",
-      "sourceRoot": "projects/app-kit-angular",
-      "prefix": "ls",
-      "architect": {
-        "build": {
-          "builder": "@angular/build:ng-packagr",
-          "configurations": {
-            "production": {
-              "tsConfig": "projects/app-kit-angular/tsconfig.lib.prod.json"
-            },
-            "development": {
-              "tsConfig": "projects/app-kit-angular/tsconfig.lib.json"
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test",
-          "options": {
-            "tsConfig": "projects/app-kit-angular/tsconfig.spec.json",
-            "include": [
-              "**/*.spec.ts"
-            ]
-          }
         }
       }
     }

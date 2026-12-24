@@ -10,8 +10,8 @@ app. Help them get from "connected" to "first working MVP screens".
   Server). Use them to find or model a choreo, test-run it, and read the personas and user stories
   behind it.
 - **While the app runs:** the Angular app talks to the **LeanScope Agent Server** REST + SSE API
-  through `LeanScopeSessionService` of the library `@leanscope/app-kit-angular`
-  (`projects/app-kit-angular/`). The app never calls the MCP servers.
+  through `LeanScopeSessionService` of the library `@leanscope/app-kit-angular` (the **LeanScope
+  App Kit**, installed from npm). The app never calls the MCP servers.
 
 A **choreo** is a LeanScope Scenario that the agent server runs as a conversation between AI
 personas and the user. The app starts a session of one choreo and shows it.
@@ -118,18 +118,17 @@ The session is the single source of truth for what a screen shows of it. `LeanSc
 - Use reactive forms for forms. The `ls-pending-step-form` component renders any pending question
   and is a good start.
 - No UI library is installed. Add one only if the user asks for it.
-- The generic code is the library in `projects/app-kit-angular/` (session, login, launch, binding,
-  generic UI, design system). Keep it free of anything about one app: other apps install it as
-  `@leanscope/app-kit-angular`. Put app-specific code in `src/app/features/`. A change to the
-  library needs its own tests (`npx ng test app-kit-angular --watch=false`) and a new version in
-  `projects/app-kit-angular/package.json`.
-- Import the library by its package name, never by a relative path into `projects/`.
+- The generic code (session, login, launch, binding, generic UI, design system) is the library
+  `@leanscope/app-kit-angular`. Never edit it under `node_modules/` and never copy it into the app.
+  If it lacks something, say so: the change belongs in its repository
+  (github.com/LeanScope/leanscope-app-kit-angular), and the app then takes the new version.
+  Put app-specific code in `src/app/features/`.
 - Before you say you're done, run `npm test -- --watch=false` and `npm run build`. Both must pass.
 
 ## Agent Server API, in brief
 
-`LeanScopeSessionService` already covers these routes. Read
-`projects/app-kit-angular/src/agent-server.types.ts`
+`LeanScopeSessionService` already covers these routes. Read the types the library exports
+(`node_modules/@leanscope/app-kit-angular/types/`)
 for the shapes. Full docs: https://dev.api.agents.leanscope.ai/api/v1/docs
 
 | Call | What it does |
