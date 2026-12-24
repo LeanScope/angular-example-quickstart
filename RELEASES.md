@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.3.1 — 2026-12-24
+
+- The starter installs `@leanscope/app-kit-angular` 1.0.0-rc.1: session lifetime and failure
+  cause, the session MCP gateway, the session LED and the brand's chart theme are available. A
+  session whose event stream closes without the server announcing the end now ends as
+  `connection-closed` instead of `terminal`.
+
 ## 0.3.0 — 2026-12-24
 
 The starter catches up with the apps built on it, and its generic code is now a library it
