@@ -7,7 +7,7 @@ installs. The repository is renamed from `leanscope-agent-kit-angular-quickstart
 `angular-example-quickstart` (GitHub redirects the old address).
 
 - **The library `@leanscope/app-kit-angular`** (1.0.0-rc.0, from
-  [leanscope-app-kit-angular](https://github.com/LeanScope/leanscope-app-kit-angular)) replaces
+  [leanscope-app-kit](https://github.com/LeanScope/leanscope-app-kit)) replaces
   `src/app/leanscope/`. It holds the session service, the login, the launch
   of app resources, the session binding, the generic UI (`ls-pending-step-form`,
   `ls-transcript`, `ls-support-widget`, `ls-sync-notice`, `[lsArea]`) and a brandable design
