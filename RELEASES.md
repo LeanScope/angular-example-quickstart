@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.3.3 — 2026-12-25
+
+- The starter installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.3.
+  New for an app built on it: `@leanscope/app-kit-angular/chat` (`ls-chat-composer`,
+  `ls-chat-examples`, `ls-chat-examples-drawer`) for a screen that asks a session questions, and
+  `ds-loading-line` in the design system. The starter itself does not use them yet.
+
 ## 0.3.2 — 2026-12-25
 
 - **The build scripts come from a package.** The copies in `scripts/` (`run-ng`, `sync-env`,
