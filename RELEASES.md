@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.3.4 — 2026-12-25
+
+- The starter installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.4:
+  `ls-chat-composer` can show what a question refers to and take a drop. No change in the
+  starter itself.
+
 ## 0.3.3 — 2026-12-25
 
 - The starter installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.3.
