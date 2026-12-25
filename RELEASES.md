@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.3.5 — 2026-12-25
+
+- The starter installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.5.
+  New for an app built on it: `ls-chat-answer-card` and `ls-chat-thinking-card` in
+  `@leanscope/app-kit-angular/chat`. No change in the starter itself.
+
 ## 0.3.4 — 2026-12-25
 
 - The starter installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.4:
