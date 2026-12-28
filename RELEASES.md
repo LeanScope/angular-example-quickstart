@@ -1,5 +1,14 @@
 # Release notes
 
+## 0.4.0 — 2026-12-28
+
+- **Connect to a running session at `/connect`.** A masked field takes the token, or the whole
+  address, of a session that is already running; no login is needed. The token never gets onto the
+  app's address. The login page and `/apps` link to it. The page is `SessionConnectPage` of
+  `@leanscope/app-kit-angular/ui`; the route's `data` sets its language to the starter's English.
+- `?sessionToken=…` works as before.
+- The starter installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.6.
+
 ## 0.3.5 — 2026-12-25
 
 - The starter installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.5.

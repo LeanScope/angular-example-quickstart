@@ -13,6 +13,15 @@ export const routes: Routes = [
     title: 'Sign in',
   },
   {
+    // Joins a running session with its token or address, pasted into a masked field. No guard: the
+    // token is the authorization.
+    path: 'connect',
+    loadComponent: () =>
+      import('@leanscope/app-kit-angular/ui').then((m) => m.SessionConnectPage),
+    data: { language: 'en' },
+    title: 'Connect to a session',
+  },
+  {
     // The app shell (header with logo and breadcrumb). To drop it, replace this route
     // by its children. Embedded in an iframe it steps aside on its own (see ShellContext).
     path: '',
