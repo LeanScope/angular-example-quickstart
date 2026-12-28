@@ -56,7 +56,7 @@ import { LeanScopeAuthService } from '@leanscope/app-kit-angular';
       </button>
     </form>
     <p class="connect">
-      No account? <a routerLink="/connect">Connect to a running session</a>
+      No account? <a routerLink="/" [queryParams]="{ variant: 'token' }">Connect to a running session</a>
     </p>
   `,
   styles: `
